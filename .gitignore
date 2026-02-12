@@ -1,0 +1,28 @@
+# Ambiente virtual
+.venv/
+venv/
+ENV/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.Python
+
+# Banco SQLite
+*.db
+*.sqlite
+instance/
+
+# IDE
+.vscode/
+.idea/
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Arquivos de configuração local
+.env
+.flaskenv

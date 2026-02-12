@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Lista de Alunos{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-list"></i> Lista de Alunos</h2>
+    <div>
+        <a href="{{ url_for('exportar_excel') }}" class="btn btn-info me-2">
+            <i class="fas fa-file-excel"></i> Exportar Excel
+        </a>
+        <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Novo Aluno
+        </a>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label for="search" class="form-label">Buscar por nome</label>
+                <input type="text" name="search" class="form-control" placeholder="Digite o nome..." value="{{ search }}">
+            </div>
+            <div class="col-md-3">
+                <label for="situacao" class="form-label">Situação</label>
+                <select name="situacao" class="form-select">
+                    <option value="">Todas</option>
+                    <option value="ATIVO" {% if situacao_filter == 'ATIVO' %}selected{% endif %}>Ativo</option>
+                    <option value="APROVADO" {% if situacao_filter == 'APROVADO' %}selected{% endif %}>Aprovado</option>
+                    <option value="REPROVADO" {% if situacao_filter == 'REPROVADO' %}selected{% endif %}>Reprovado</option>
+                    <option value="EVADIDO" {% if situacao_filter == 'EVADIDO' %}selected{% endif %}>Evadido</option>
+                    <option value="DESISTENTE" {% if situacao_filter == 'DESISTENTE' %}selected{% endif %}>Desistente</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="curso" class="form-label">Curso</label>
+                <select name="curso" class="form-select">
+                    <option value="">Todos</option>
+                    {% for curso in cursos %}
+                    <option value="{{ curso }}" {% if curso_filter == curso %}selected{% endif %}>{{ curso }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">Filtrar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabela de Alunos -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Nome</th>
+                        <th>CPF</th>
+                        <th>Telefone</th>
+                        <th>Curso</th>
+                        <th>Situação</th>
+                        <th width="150">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluno in alunos.items %}
+                    <tr>
+                        <td>
+                            <strong>{{ aluno.nome }}</strong>
+                            {% if aluno.pendencia %}
+                            <br><small class="text-danger"><i class="fas fa-exclamation-triangle"></i> {{ aluno.pendencia }}</small>
+                            {% endif %}
+                        </td>
+                        <td>{{ aluno.cpf or '-' }}</td>
+                        <td>{{ aluno.telefone or '-' }}</td>
+                        <td>{{ aluno.curso or '-' }}</td>
+                        <td>
+                            <span class="badge
+                                {% if aluno.situacao == 'APROVADO' %}bg-success
+                                {% elif aluno.situacao == 'REPROVADO' %}bg-danger
+                                {% elif aluno.situacao == 'ATIVO' %}bg-primary
+                                {% elif aluno.situacao == 'EVADIDO' %}bg-warning
+                                {% elif aluno.situacao == 'DESISTENTE' %}bg-secondary
+                                {% else %}bg-info{% endif %}">
+                                {{ aluno.situacao or 'ATIVO' }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('editar_aluno', id=aluno.id) }}"
+                                   class="btn btn-outline-primary" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('excluir_aluno', id=aluno.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger"
+                                            onclick="return confirm('Tem certeza que deseja excluir o aluno {{ aluno.nome }}?')"
+                                            title="Excluir">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="fas fa-search fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">Nenhum aluno encontrado</p>
+                            <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Cadastrar Primeiro Aluno
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Paginação -->
+        {% if alunos.pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% for page_num in alunos.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+                    {% if page_num %}
+                        <li class="page-item {% if page_num == alunos.page %}active{% endif %}">
+                            <a class="page-link"
+                               href="{{ url_for('listar_alunos', page=page_num, search=search, situacao=situacao_filter, curso=curso_filter) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        </nav>
+        {% endif %}
+
+        <div class="mt-3 text-center">
+            <strong>Total de alunos:</strong> {{ alunos.total }}
+            {% if search or situacao_filter or curso_filter %}
+            <span class="text-muted">(filtrado)</span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

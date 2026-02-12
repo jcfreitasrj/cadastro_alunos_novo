@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Backup{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-10 offset-md-1">
+        <h2 class="mb-4"><i class="fas fa-database"></i> Gerenciamento de Backup</h2>
+
+        <!-- Criar Backup -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-plus-circle"></i> Criar Novo Backup
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    Crie um backup completo do banco de dados. Recomenda-se fazer backup regularmente.
+                </p>
+                <form method="POST">
+                    <button type="submit" name="create_backup" class="btn btn-success">
+                        <i class="fas fa-database"></i> Criar Backup Agora
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Restaurar Backup -->
+        <div class="card mb-4">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-undo"></i> Restaurar Backup
+                </h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text text-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> Restaurar um backup substituirá todos os dados atuais.
+                    Um backup automático será criado antes da restauração.
+                </p>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="restore_file" class="form-label">Selecionar arquivo de backup (.db)</label>
+                        <input type="file" class="form-control" id="restore_file" name="restore_file" accept=".db" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning"
+                            onclick="return confirm('ATENÇÃO: Isso substituirá todos os dados atuais. Continuar?')">
+                        <i class="fas fa-undo"></i> Restaurar Backup
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Backups Existentes -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history"></i> Backups Existentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if backups %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Nome do Arquivo</th>
+                                <th>Tamanho</th>
+                                <th>Data de Modificação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for backup in backups %}
+                            <tr>
+                                <td>{{ backup.name }}</td>
+                                <td>
+                                    {% set size_kb = backup.stat().st_size / 1024 %}
+                                    {% if size_kb < 1024 %}
+                                        {{ "%.1f"|format(size_kb) }} KB
+                                    {% else %}
+                                        {{ "%.1f"|format(size_kb / 1024) }} MB
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set mod_time = backup.stat().st_mtime %}
+                                    {{ datetime.fromtimestamp(mod_time).strftime('%d/%m/%Y %H:%M') }}
+                                </td>
+                                <td>
+                                    <a href="#" class="btn btn-sm btn-outline-primary"
+                                       onclick="alert('Para restaurar, use o formulário acima e selecione o arquivo: {{ backup.name }}')">
+                                        <i class="fas fa-info-circle"></i> Instruções
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">
+                    <i class="fas fa-database fa-2x mb-3"></i><br>
+                    Nenhum backup encontrado
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Informações -->
+        <div class="alert alert-info mt-4">
+            <h5><i class="fas fa-info-circle"></i> Informações Importantes</h5>
+            <ul class="mb-0">
+                <li>Backups são salvos na pasta <code>backups/</code></li>
+                <li>Recomenda-se fazer backup pelo menos uma vez por semana</li>
+                <li>Mantenha os backups em local seguro</li>
+                <li>Antes de atualizar o sistema, faça sempre um backup</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

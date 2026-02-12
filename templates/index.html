@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Início - Cadastro de Alunos{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2 text-center">
+        <h1 class="mb-4">Sistema de Cadastro de Alunos</h1>
+        <p class="lead">Bem-vindo ao sistema de gerenciamento de alunos da FUNDEC</p>
+
+        <div class="row mt-5">
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Cadastrar Aluno</h5>
+                        <p class="card-text">Adicione um novo aluno ao sistema</p>
+                        <!-- VERIFIQUE SE O NOME DA ROTA ESTÁ CORRETO -->
+                        <a href="{{ url_for('cadastrar_aluno') }}" class="btn btn-primary">Cadastrar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Listar Alunos</h5>
+                        <p class="card-text">Visualize e gerencie todos os alunos</p>
+                        <a href="{{ url_for('listar_alunos') }}" class="btn btn-success">Listar</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Estatísticas</h5>
+                        <p class="card-text">Relatórios e dados do sistema</p>
+                        <a href="{{ url_for('listar_alunos') }}" class="btn btn-info">Ver</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
